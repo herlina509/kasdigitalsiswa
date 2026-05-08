@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kas Digital - Manajemen Tunggakan</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; }
+        
+        /* Utility */
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        
+        /* Stats */
+        .stat-card h3 { margin: 0; font-size: 0.85rem; color: #64748b; text-transform: uppercase; }
+        .stat-card p { margin: 8px 0 0; font-size: 1.4rem; font-weight: 800; }
+
+        /* Login & Form */
+        #login-screen { max-width: 400px; margin: 80px auto; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { opacity: 0.9; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-size: 0.9rem; }
+        
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .badge-lunas { background: #dcfce7; color: var(--success); }
+        .badge-tunggakan { background: #fee2e2; color: var(--danger); }
+        
+        #dashboard { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-screen" class="card">
+        <h2 style="text-align: center; margin-top: 0;">Admin Kas</h2>
+        <input type="text" id="user" placeholder="Username (admin)">
+        <input type="password" id="pass" placeholder="Password (123)">
+        <button onclick="login()">MASUK SISTEM</button>
+    </div>
+
+    <div id="dashboard">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin:0;">Ringkasan Kas Digital</h2>
+            <button onclick="location.reload()" style="width: auto; background: #64748b;">Keluar</button>
+        </div>
+
+        <div class="grid">
+            <div class="card stat-card">
+                <h3>Total Saldo (Masuk)</h3>
+                <p style="color: var(--success);">Rp 2.500.000</p>
+            </div>
+            <div class="card stat-card">
+                <h3>Total Pengeluaran</h3>
+                <p style="color: var(--danger);">Rp 500.000</p>
+            </div>
+            <div class="card stat-card">
+                <h3>Saldo Saat Ini</h3>
+                <p style="color: var(--primary);">Rp 2.000.000</p>
+            </div>
+            <div class="card stat-card">
+                <h3>Total Tunggakan</h3>
+                <p style="color: var(--warning);">Rp 750.000</p>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 2fr;">
+            <div class="card">
+                <h3 style="margin-top:0;">Catat Tunggakan Baru</h3>
+                <label>Nama Anggota</label>
+                <input type="text" id="namaInput" placeholder="Contoh: Ahmad Subarjo">
+                <label>Bulan / Keterangan</label>
+                <input type="text" id="ketInput" placeholder="Contoh: Kas Bulan Juni">
+                <label>Nominal (Rp)</label>
+                <input type="number" id="nominalInput" placeholder="20000">
+                <button onclick="tambahTunggakan()" style="background: var(--warning);">TAMBAH DAFTAR TUNGGAKAN</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; color: var(--danger);">Daftar Nama Belum Bayar (Tunggakan)</h3>
+                <table id="tabelTunggakan">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Keterangan</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Rendi Pratama</td>
+                            <td>Kas Mei & Juni</td>
+                            <td>Rp 100.000</td>
+                            <td><span class="badge badge-tunggakan">BELUM BAYAR</span></td>
+                            <td><button onclick="lunaskan(this)" style="padding: 5px 10px; font-size: 11px;">Set Lunas</button></td>
+                        </tr>
+                        <tr>
+                            <td>Siska Amelia</td>
+                            <td>Kas Juni</td>
+                            <td>Rp 50.000</td>
+                            <td><span class="badge badge-tunggakan">BELUM BAYAR</span></td>
+                            <td><button onclick="lunaskan(this)" style="padding: 5px 10px; font-size: 11px;">Set Lunas</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0; color: var(--success);">Riwayat Pembayaran Lunas</h3>
+            <table id="tabelLunas">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Keterangan</th>
+                        <th>Nominal</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Budi Utomo</td>
+                        <td>Kas Januari - Mei</td>
+                        <td>Rp 250.000</td>
+                        <td><span class="badge badge-lunas">LUNAS</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function login() {
+        const user = document.getElementById('user').value;
+        const pass = document.getElementById('pass').value;
+        if(user === "admin" && pass === "123") {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        } else {
+            alert("Login Gagal!");
+        }
+    }
+
+    function tambahTunggakan() {
+        const nama = document.getElementById('namaInput').value;
+        const ket = document.getElementById('ketInput').value;
+        const nom = document.getElementById('nominalInput').value;
+
+        if(!nama || !nom) return alert("Isi nama dan nominal!");
+
+        const table = document.getElementById('tabelTunggakan').getElementsByTagName('tbody')[0];
+        const newRow = table.insertRow();
+        
+        newRow.innerHTML = `
+            <td>${nama}</td>
+            <td>${ket}</td>
+            <td>Rp ${parseInt(nom).toLocaleString()}</td>
+            <td><span class="badge badge-tunggakan">BELUM BAYAR</span></td>
+            <td><button onclick="lunaskan(this)" style="padding: 5px 10px; font-size: 11px;">Set Lunas</button></td>
+        `;
+
+        // Reset Form
+        document.getElementById('namaInput').value = "";
+        document.getElementById('ketInput').value = "";
+        document.getElementById('nominalInput').value = "";
+    }
+
+    function lunaskan(btn) {
+        const row = btn.parentNode.parentNode;
+        const nama = row.cells[0].innerText;
+        const ket = row.cells[1].innerText;
+        const nom = row.cells[2].innerText;
+
+        const lunasTable = document.getElementById('tabelLunas').getElementsByTagName('tbody')[0];
+        const newRow = lunasTable.insertRow();
+
+        newRow.innerHTML = `
+            <td>${nama}</td>
+            <td>${ket}</td>
+            <td>${nom}</td>
+            <td><span class="badge badge-lunas">LUNAS</span></td>
+        `;
+
+        row.remove();
+        alert("Status berhasil diubah ke LUNAS!");
+    }
+</script>
+
+</body>
+</html>
